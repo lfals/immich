@@ -65,4 +65,4 @@ def crop_animal(image: NDArray[np.uint8], box: NDArray[np.float32], crop: NDArra
 
 def l2_normalize(embeddings: NDArray[np.float32]) -> NDArray[np.float32]:
     norms = np.linalg.norm(embeddings, axis=1, keepdims=True)
-    return embeddings / np.maximum(norms, 1e-12)
+    return (embeddings / np.maximum(norms, np.float32(1e-12))).astype(np.float32, copy=False)
