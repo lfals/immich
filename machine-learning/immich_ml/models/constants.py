@@ -67,6 +67,19 @@ _MCLIP_MODELS = {
 }
 
 
+_YOLO_MODELS = {
+    "YOLO11n",
+    "YOLO11s",
+    "YOLO11m",
+}
+
+
+_DINOV2_MODELS = {
+    "DINOv2-small",
+    "DINOv2-base",
+}
+
+
 _INSIGHTFACE_MODELS = {
     "antelopev2",
     "buffalo_s",
@@ -168,6 +181,12 @@ def get_model_source(model_name: str) -> ModelSource | None:
 
     if cleaned_name in _INSIGHTFACE_MODELS:
         return ModelSource.INSIGHTFACE
+
+    if cleaned_name in _YOLO_MODELS:
+        return ModelSource.YOLO
+
+    if cleaned_name in _DINOV2_MODELS:
+        return ModelSource.DINOV2
 
     if cleaned_name in _MCLIP_MODELS:
         return ModelSource.MCLIP

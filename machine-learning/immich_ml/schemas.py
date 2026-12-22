@@ -21,6 +21,7 @@ class BoundingBox(TypedDict):
 
 
 class ModelTask(StrEnum):
+    ANIMAL_RECOGNITION = "animal-recognition"
     FACIAL_RECOGNITION = "facial-recognition"
     SEARCH = "clip"
     OCR = "ocr"
@@ -40,10 +41,12 @@ class ModelFormat(StrEnum):
 
 
 class ModelSource(StrEnum):
+    DINOV2 = "dinov2"
     INSIGHTFACE = "insightface"
     MCLIP = "mclip"
     OPENCLIP = "openclip"
     PADDLE = "paddle"
+    YOLO = "yolo"
 
 
 class ModelOrganization(StrEnum):
@@ -122,6 +125,22 @@ class DetectedFace(TypedDict):
 FacialRecognitionOutput = list[DetectedFace]
 
 
+class AnimalDetectionOutput(TypedDict):
+    boxes: npt.NDArray[np.float32]
+    scores: npt.NDArray[np.float32]
+    labels: list[str]
+
+
+class DetectedAnimal(TypedDict):
+    boundingBox: BoundingBox
+    embedding: str
+    score: float
+    label: str
+
+
+AnimalRecognitionOutput = list[DetectedAnimal]
+
+
 class Options:
     __pydantic_config__ = ConfigDict(extra="ignore")  # so that an older service ignores an option a newer server adds
 
@@ -134,6 +153,16 @@ class VisualOptions(Options):
 @dataclass(frozen=True)
 class TextualOptions(Options):
     language: str | None = None
+
+
+@dataclass(frozen=True)
+class AnimalDetectionOptions(Options):
+    min_score: Annotated[float, Field(alias="minScore")] = 0.5
+
+
+@dataclass(frozen=True)
+class AnimalRecognitionOptions(Options):
+    pass
 
 
 @dataclass(frozen=True)

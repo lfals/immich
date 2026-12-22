@@ -4,6 +4,8 @@ from typing import Annotated, Any
 
 from pydantic import ConfigDict, Field, with_config
 
+from .models.animal_recognition.detection import AnimalDetector
+from .models.animal_recognition.recognition import AnimalRecognizer
 from .models.base import InferenceEntry, InferenceModel
 from .models.clip.textual import BaseCLIPTextualEncoder, MClipTextualEncoder, OpenClipTextualEncoder
 from .models.clip.visual import OpenClipVisualEncoder
@@ -13,6 +15,8 @@ from .models.facial_recognition.recognition import FaceRecognizer
 from .models.ocr.detection import TextDetector
 from .models.ocr.recognition import TextRecognizer
 from .schemas import (
+    AnimalDetectionOptions,
+    AnimalRecognitionOptions,
     FaceDetectionOptions,
     FaceRecognitionOptions,
     ModelSource,
@@ -56,6 +60,13 @@ class FacialRecognition:
 
 @with_config(STRICT)
 @dataclass(frozen=True)
+class AnimalRecognition:
+    detection: Slot[AnimalDetectionOptions] | None = None
+    recognition: Slot[AnimalRecognitionOptions] | None = None
+
+
+@with_config(STRICT)
+@dataclass(frozen=True)
 class Ocr:
     detection: Slot[TextDetectionOptions] | None = None
     recognition: Slot[TextRecognitionOptions] | None = None
@@ -68,6 +79,9 @@ class PipelineRequest:
     facial_recognition: Annotated[FacialRecognition, Field(alias="facial-recognition")] = field(
         default_factory=FacialRecognition
     )
+    animal_recognition: Annotated[AnimalRecognition, Field(alias="animal-recognition")] = field(
+        default_factory=AnimalRecognition
+    )
     ocr: Ocr = field(default_factory=Ocr)
 
     def entries(self) -> Iterator[InferenceEntry[Any]]:
@@ -79,6 +93,10 @@ class PipelineRequest:
             yield detection.entry(FaceDetector)
         if (recognition := self.facial_recognition.recognition) is not None:
             yield recognition.entry(FaceRecognizer)
+        if (animals := self.animal_recognition.detection) is not None:
+            yield animals.entry(AnimalDetector)
+        if (identity := self.animal_recognition.recognition) is not None:
+            yield identity.entry(AnimalRecognizer)
         if (boxes := self.ocr.detection) is not None:
             yield boxes.entry(TextDetector)
         if (reading := self.ocr.recognition) is not None:

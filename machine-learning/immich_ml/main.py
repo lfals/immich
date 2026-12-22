@@ -25,8 +25,10 @@ from immich_ml.sessions.ort import flush_denormals
 from .config import PreloadModelData, log, settings
 from .models.base import InferenceEntry
 from .models.cache import ModelCache
-from .pipeline import Clip, FacialRecognition, Ocr, PipelineRequest, Slot
+from .pipeline import AnimalRecognition, Clip, FacialRecognition, Ocr, PipelineRequest, Slot
 from .schemas import (
+    AnimalDetectionOptions,
+    AnimalRecognitionOptions,
     FaceDetectionOptions,
     FaceRecognitionOptions,
     InferenceResponse,
@@ -97,6 +99,14 @@ async def preload_models(preload: PreloadModelData) -> None:
         *(
             PipelineRequest(facial_recognition=FacialRecognition(recognition=Slot(name, FaceRecognitionOptions())))
             for name in _names(preload.facial_recognition.recognition)
+        ),
+        *(
+            PipelineRequest(animal_recognition=AnimalRecognition(detection=Slot(name, AnimalDetectionOptions())))
+            for name in _names(preload.animal_recognition.detection)
+        ),
+        *(
+            PipelineRequest(animal_recognition=AnimalRecognition(recognition=Slot(name, AnimalRecognitionOptions())))
+            for name in _names(preload.animal_recognition.recognition)
         ),
         *(
             PipelineRequest(
