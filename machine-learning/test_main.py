@@ -39,6 +39,8 @@ from immich_ml.main import (
     update_state,
 )
 from immich_ml.main import run_inference as run_request
+from immich_ml.models.animal_recognition.detection import AnimalDetector
+from immich_ml.models.animal_recognition.recognition import AnimalRecognizer
 from immich_ml.models.base import InferenceEntry, InferenceModel
 from immich_ml.models.cache import ModelCache
 from immich_ml.models.clip.textual import MClipTextualEncoder, OpenClipTextualEncoder
@@ -49,6 +51,8 @@ from immich_ml.models.ocr.ctc import logits, probabilities
 from immich_ml.models.ocr.detection import TextDetector
 from immich_ml.models.ocr.recognition import TextRecognizer
 from immich_ml.schemas import (
+    AnimalDetectionOptions,
+    AnimalRecognitionOptions,
     FaceDetectionOptions,
     FaceRecognitionOptions,
     ModelFormat,
@@ -1915,6 +1919,142 @@ class TestFaceRecognition:
             Shape(batch=1),
             Shape(batch=4),
         )  # another task's setting is not this one's
+
+
+def make_yolo_output(detections: list[tuple[float, float, float, float, int, float]]) -> np.ndarray:
+    output = np.zeros((1, 84, 8400), dtype=np.float32)
+    for index, (cx, cy, width, height, class_id, score) in enumerate(detections):
+        output[0, :4, index] = [cx, cy, width, height]
+        output[0, 4 + class_id, index] = score
+    return output
+
+
+class TestAnimalRecognition:
+    def test_detection_keeps_only_animal_classes(
+        self, stub_session: Callable[..., mock.Mock], mocker: MockerFixture
+    ) -> None:
+        mocker.patch.object(AnimalDetector, "load")
+        detector = AnimalDetector("YOLO11n", cache_dir="test_cache")
+        person, dog, cat = 0, 16, 15
+        detector.session = stub_session(
+            (1, 3, 640, 640),
+            outputs=[
+                make_yolo_output(
+                    [(100, 100, 50, 40, dog, 0.9), (300, 300, 60, 60, cat, 0.7), (400, 400, 60, 60, person, 0.99)]
+                )
+            ],
+        )
+
+        animals = detector.predict(Image.new("RGB", (640, 640)), options=AnimalDetectionOptions(min_score=0.5))
+
+        assert set(animals) == {"boxes", "scores", "labels"}
+        assert animals["boxes"].tolist() == [[75.0, 80.0, 125.0, 120.0], [270.0, 270.0, 330.0, 330.0]]
+        assert np.allclose(animals["scores"], [0.9, 0.7])
+        assert animals["labels"] == ["dog", "cat"]
+
+    def test_detection_merges_overlapping_boxes(
+        self, stub_session: Callable[..., mock.Mock], mocker: MockerFixture
+    ) -> None:
+        mocker.patch.object(AnimalDetector, "load")
+        detector = AnimalDetector("YOLO11n", cache_dir="test_cache")
+        detector.session = stub_session(
+            (1, 3, 640, 640),
+            outputs=[make_yolo_output([(100, 100, 50, 40, 16, 0.9), (102, 100, 50, 40, 16, 0.8)])],
+        )
+
+        animals = detector.predict(Image.new("RGB", (640, 640)), options=AnimalDetectionOptions())
+
+        assert animals["scores"].tolist() == pytest.approx([0.9])
+
+    def test_detection_applies_min_score_per_request(
+        self, stub_session: Callable[..., mock.Mock], mocker: MockerFixture
+    ) -> None:
+        mocker.patch.object(AnimalDetector, "load")
+        detector = AnimalDetector("YOLO11n", cache_dir="test_cache")
+        detector.session = stub_session(
+            (1, 3, 640, 640),
+            outputs=[make_yolo_output([(100, 100, 50, 40, 16, 0.9), (300, 300, 60, 60, 15, 0.4)])],
+        )
+        image = Image.new("RGB", (640, 640))
+
+        assert detector.predict(image, options=AnimalDetectionOptions(min_score=0.5))["boxes"].shape[0] == 1
+        assert detector.predict(image, options=AnimalDetectionOptions(min_score=0.3))["boxes"].shape[0] == 2
+
+    def test_detection_scales_boxes_back_to_the_original_image(
+        self, stub_session: Callable[..., mock.Mock], mocker: MockerFixture
+    ) -> None:
+        mocker.patch.object(AnimalDetector, "load")
+        detector = AnimalDetector("YOLO11n", cache_dir="test_cache")
+        detector.session = stub_session((1, 3, 640, 640), outputs=[make_yolo_output([(100, 100, 50, 40, 16, 0.9)])])
+
+        animals = detector.predict(Image.new("RGB", (320, 320)), options=AnimalDetectionOptions())
+
+        assert animals["boxes"].tolist() == [[38.0, 40.0, 62.0, 60.0]]
+
+    def test_recognition(self, stub_session: Callable[..., mock.Mock], mocker: MockerFixture) -> None:
+        mocker.patch.object(AnimalRecognizer, "load")
+        recognizer = AnimalRecognizer("DINOv2-small", cache_dir="test_cache")
+        image = Image.new("RGB", (600, 800), (128, 128, 128))
+        boxes = np.array([[10, 20, 200, 300], [250, 300, 500, 700]], dtype=np.float32)
+        scores = np.array([0.9, 0.7], dtype=np.float32)
+        embeddings = np.random.rand(2, 384).astype(np.float32)
+        session = stub_session(("batch", 3, 224, 224), outputs=[embeddings], shapes=(Shape(batch=2),))
+        recognizer.session = session
+
+        animals = recognizer.predict(
+            image,
+            {"boxes": boxes, "scores": scores, "labels": ["dog", "cat"]},
+            options=AnimalRecognitionOptions(),
+        )
+
+        assert [animal["label"] for animal in animals] == ["dog", "cat"]
+        for animal in animals:
+            assert set(animal["boundingBox"]) == {"x1", "y1", "x2", "y2"}
+            embedding = orjson.loads(animal["embedding"])
+            assert len(embedding) == 384
+            assert np.linalg.norm(embedding) == pytest.approx(1.0, abs=1e-5)
+        crops = session.run.call_args.args[1]["input.1"]
+        assert crops.shape == (2, 3, 224, 224)
+        assert crops.dtype == np.float32
+        expected = (128 / 255 - np.array([0.485, 0.456, 0.406])) / np.array([0.229, 0.224, 0.225])
+        assert np.allclose(crops[0, :, 0, 0], expected, atol=1e-5)
+
+    def test_recognition_skips_the_model_without_detections(
+        self, stub_session: Callable[..., mock.Mock], mocker: MockerFixture
+    ) -> None:
+        mocker.patch.object(AnimalRecognizer, "load")
+        recognizer = AnimalRecognizer("DINOv2-small", cache_dir="test_cache")
+        session = stub_session(("batch", 3, 224, 224), outputs=[np.empty((0, 384), dtype=np.float32)])
+        recognizer.session = session
+
+        animals = recognizer.predict(
+            Image.new("RGB", (100, 100)),
+            {"boxes": np.empty((0, 4), dtype=np.float32), "scores": np.empty(0, dtype=np.float32), "labels": []},
+            options=AnimalRecognitionOptions(),
+        )
+
+        assert animals == []
+        session.run.assert_not_called()
+
+    def test_pipeline_request_runs_detection_before_recognition(self) -> None:
+        request = {
+            "animal-recognition": {
+                "detection": {"modelName": "YOLO11n", "options": {"minScore": 0.6}},
+                "recognition": {"modelName": "DINOv2-small"},
+            }
+        }
+
+        entries = get_entries(json.dumps(request))
+
+        assert [entry.model for entry in entries] == [AnimalDetector, AnimalRecognizer]
+        assert entries[0].options == AnimalDetectionOptions(min_score=0.6)
+        assert entries[1].model.depends == [(ModelType.DETECTION, ModelTask.ANIMAL_RECOGNITION)]
+
+    def test_refuses_a_face_model_in_an_animal_slot(self) -> None:
+        with pytest.raises(HTTPException) as refused:
+            get_entries(json.dumps({"animal-recognition": {"detection": {"modelName": "buffalo_l"}}}))
+
+        assert refused.value.status_code == 422
 
 
 class TestOcr:

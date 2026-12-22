@@ -28,6 +28,11 @@ class FacialRecognitionSettings(BaseModel):
     detection: str | None = None
 
 
+class AnimalRecognitionSettings(BaseModel):
+    recognition: str | None = None
+    detection: str | None = None
+
+
 class OcrSettings(BaseModel):
     recognition: str | None = None
     detection: str | None = None
@@ -37,10 +42,12 @@ class OcrSettings(BaseModel):
 class PreloadModelData(BaseModel):
     clip: ClipSettings = ClipSettings()
     facial_recognition: FacialRecognitionSettings = FacialRecognitionSettings()
+    animal_recognition: AnimalRecognitionSettings = AnimalRecognitionSettings()
     ocr: OcrSettings = OcrSettings()
 
 
 class MaxBatchSize(BaseModel):
+    animal_recognition: int = 4
     facial_recognition: int = 4
     ocr: int = 6
 
