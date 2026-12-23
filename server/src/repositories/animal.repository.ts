@@ -150,6 +150,17 @@ export class AnimalRepository {
   }
 
   @GenerateSql()
+  async getIdsWithoutThumbnail() {
+    const rows = await this.db
+      .selectFrom('animal')
+      .select('animal.id')
+      .where('animal.thumbnailPath', '=', '')
+      .where((eb) => eb.exists(eb.selectFrom('asset_animal').whereRef('asset_animal.animalId', '=', 'animal.id')))
+      .execute();
+    return rows.map((row) => row.id);
+  }
+
+  @GenerateSql()
   async deleteUnusedAnimals() {
     await this.db
       .deleteFrom('animal')

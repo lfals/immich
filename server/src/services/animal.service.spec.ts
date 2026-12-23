@@ -36,8 +36,20 @@ describe(AnimalService.name, () => {
       expect(mocks.assetJob.streamForAnimalJob).not.toHaveBeenCalled();
     });
 
+    it('should queue the thumbnails that are missing', async () => {
+      mocks.animal.getIdsWithoutThumbnail.mockResolvedValue(['animal-id']);
+      mocks.assetJob.streamForAnimalJob.mockReturnValue(makeStream([]));
+
+      await sut.handleQueueAnimals({ force: false });
+
+      expect(mocks.job.queueAll).toHaveBeenCalledWith([
+        { name: JobName.AnimalGenerateThumbnail, data: { id: 'animal-id' } },
+      ]);
+    });
+
     it('should queue the assets that have not been processed', async () => {
       const asset = AssetFactory.create();
+      mocks.animal.getIdsWithoutThumbnail.mockResolvedValue([]);
       mocks.assetJob.streamForAnimalJob.mockReturnValue(makeStream([asset]));
 
       await sut.handleQueueAnimals({ force: false });

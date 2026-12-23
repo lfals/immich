@@ -63,6 +63,13 @@ export class AnimalService extends BaseService {
       return JobStatus.Skipped;
     }
 
+    const animalIdsWithoutThumbnail = await this.animalRepository.getIdsWithoutThumbnail();
+    if (animalIdsWithoutThumbnail.length > 0) {
+      await this.jobRepository.queueAll(
+        animalIdsWithoutThumbnail.map((id) => ({ name: JobName.AnimalGenerateThumbnail, data: { id } })),
+      );
+    }
+
     for await (const assets of batched(this.assetJobRepository.streamForAnimalJob(force))) {
       await this.jobRepository.queueAll(
         assets.map((asset) => ({ name: JobName.AnimalDetect, data: { id: asset.id } })),

@@ -22,8 +22,8 @@ services:
     image: immich-machine-learning-animals:${ANIMALS_VERSION:-local}
     volumes:
       - model-cache:/cache
-    env_file:
-      - .env
+    environment:
+      IMMICH_PORT: 3003
     restart: always
 
   redis:

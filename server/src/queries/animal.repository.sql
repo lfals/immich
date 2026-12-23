@@ -120,6 +120,21 @@ rollback
 -- AnimalRepository.deleteAllAssetAnimals
 truncate "asset_animal"
 
+-- AnimalRepository.getIdsWithoutThumbnail
+select
+  "animal"."id"
+from
+  "animal"
+where
+  "animal"."thumbnailPath" = $1
+  and exists (
+    select
+    from
+      "asset_animal"
+    where
+      "asset_animal"."animalId" = "animal"."id"
+  )
+
 -- AnimalRepository.deleteUnusedAnimals
 delete from "animal"
 where
