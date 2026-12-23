@@ -1,0 +1,36 @@
+FROM python:3.12-slim-trixie AS animal-models
+
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir ultralytics transformers onnx onnxscript onnxslim opencv-python-headless
+
+WORKDIR /export
+COPY export/animal_models.py .
+RUN python animal_models.py --out /models
+
+FROM python:3.13-slim-trixie
+
+RUN apt-get update && apt-get install -y --no-install-recommends g++ git libgl1 libglib2.0-0 curl && rm -rf /var/lib/apt/lists/*
+COPY --from=ghcr.io/astral-sh/uv:0.8.15 /uv /bin/uv
+
+WORKDIR /usr/src
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    PATH=/opt/venv/bin:$PATH \
+    MACHINE_LEARNING_CACHE_FOLDER=/cache \
+    MACHINE_LEARNING_MODEL_ARENA=false \
+    TRANSFORMERS_CACHE=/cache \
+    IMMICH_HOST=0.0.0.0 \
+    IMMICH_PORT=3003
+
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --extra cpu --no-dev --no-install-project --no-progress --link-mode copy
+
+COPY immich_ml immich_ml
+COPY scripts/healthcheck.py .
+
+COPY --from=animal-models /models/YOLO11n/detection /opt/animal-models/animal-recognition/YOLO11n/v2/detection
+COPY --from=animal-models /models/DINOv2-small/recognition /opt/animal-models/animal-recognition/DINOv2-small/v2/recognition
+
+EXPOSE 3003
+HEALTHCHECK CMD python healthcheck.py
+ENTRYPOINT ["/bin/sh", "-c", "mkdir -p /cache && cp -rn /opt/animal-models/. /cache/ && exec python -m immich_ml"]
