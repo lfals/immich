@@ -283,6 +283,20 @@ export function withFacesAndPeople({ viewingUserId, withHidden, withDeletedFace 
     ).as('faces');
 }
 
+export function hasAnimals<O>(qb: SelectQueryBuilder<DB, 'asset', O>, animalIds: string[]) {
+  return qb.innerJoin(
+    (eb) =>
+      eb
+        .selectFrom('asset_animal')
+        .select('assetId')
+        .where('animalId', '=', anyUuid(animalIds))
+        .groupBy('assetId')
+        .having((eb) => eb.fn.count('animalId').distinct(), '=', animalIds.length)
+        .as('has_animals'),
+    (join) => join.onRef('has_animals.assetId', '=', 'asset.id'),
+  );
+}
+
 export function hasPeople<O>(qb: SelectQueryBuilder<DB, 'asset', O>, personGroupIds: string[]) {
   return qb.innerJoin(
     (eb) =>
@@ -474,6 +488,7 @@ export function searchAssetBuilderLegacy(kysely: Kysely<DB>, options: AssetSearc
       qb.where((eb) => eb.not(eb.exists((eb) => eb.selectFrom('tag_asset').whereRef('assetId', '=', 'asset.id')))),
     )
     .$if(!!options.personIds && options.personIds.length > 0, (qb) => hasPeople(qb, options.personIds!))
+    .$if(!!options.animalIds && options.animalIds.length > 0, (qb) => hasAnimals(qb, options.animalIds!))
     .$if(!!options.createdBefore, (qb) => qb.where('asset.createdAt', '<=', options.createdBefore!))
     .$if(!!options.createdAfter, (qb) => qb.where('asset.createdAt', '>=', options.createdAfter!))
     .$if(!!options.updatedBefore, (qb) => qb.where('asset.updatedAt', '<=', options.updatedBefore!))

@@ -261,6 +261,20 @@ export class AssetJobRepository {
   }
 
   @GenerateSql({ params: [DummyValue.UUID] })
+  getForAnimals(id: string) {
+    return this.db
+      .selectFrom('asset')
+      .select((eb) => [
+        'asset.ownerId',
+        'asset.visibility',
+        'asset.type',
+        withFilePath(eb, AssetFileType.Preview).as('previewFile'),
+      ])
+      .where('asset.id', '=', id)
+      .executeTakeFirst();
+  }
+
+  @GenerateSql({ params: [DummyValue.UUID] })
   getForAssetDeletion(id: string) {
     return this.db
       .selectFrom('asset')
@@ -447,6 +461,22 @@ export class AssetJobRepository {
       )
       .where('asset.deletedAt', 'is', null)
       .where('asset.visibility', '!=', AssetVisibility.Hidden)
+      .stream();
+  }
+
+  @GenerateSql({ params: [], stream: true })
+  streamForAnimalJob(force?: boolean) {
+    return this.db
+      .selectFrom('asset')
+      .select(['asset.id'])
+      .$if(!force, (qb) =>
+        qb
+          .innerJoin('asset_job_status', 'asset_job_status.assetId', 'asset.id')
+          .where('asset_job_status.animalsAt', 'is', null),
+      )
+      .where('asset.deletedAt', 'is', null)
+      .where('asset.visibility', '!=', AssetVisibility.Hidden)
+      .where('asset.type', '=', AssetType.Image)
       .stream();
   }
 

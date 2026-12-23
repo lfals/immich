@@ -69,6 +69,11 @@
       missingText: $t('missing'),
       disabled: !machineLearning.ocr.enabled,
     },
+    [QueueName.AnimalRecognition]: {
+      allText: $t('all'),
+      missingText: $t('missing'),
+      disabled: !machineLearning.animalRecognition.enabled,
+    },
     [QueueName.VideoConversion]: {
       allText: $t('all'),
       missingText: $t('missing'),

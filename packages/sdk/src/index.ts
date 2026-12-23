@@ -92,3 +92,6 @@ export const getUserProfileImagePath = (userId: string) =>
 
 export const getPeopleThumbnailPath = (personId: string) =>
   `/people/${personId}/thumbnail`;
+
+export const getAnimalThumbnailPath = (animalId: string) =>
+  `/animals/${animalId}/thumbnail`;

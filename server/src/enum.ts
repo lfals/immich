@@ -897,6 +897,7 @@ export enum QueueName {
   Notification = 'notifications',
   BackupDatabase = 'backupDatabase',
   Ocr = 'ocr',
+  AnimalRecognition = 'animalRecognition',
   Workflow = 'workflow',
   IntegrityCheck = 'integrityCheck',
   Editor = 'editor',
@@ -992,6 +993,11 @@ export enum JobName {
   OcrQueueAll = 'OcrQueueAll',
   Ocr = 'Ocr',
 
+  // Animal recognition
+  AnimalQueueAll = 'AnimalQueueAll',
+  AnimalDetect = 'AnimalDetect',
+  AnimalGenerateThumbnail = 'AnimalGenerateThumbnail',
+
   // Workflow
   WorkflowAssetTrigger = 'WorkflowAssetTrigger',
 
@@ -1061,6 +1067,7 @@ export enum DatabaseLock {
   VersionCheck = 800,
   HlsSessionCleanup = 850,
   FacialRecognition = 900,
+  AnimalRecognition = 910,
   DuplicateDetection = 1000,
 }
 
@@ -1308,6 +1315,7 @@ export enum ApiTag {
   ClusterGroups = 'Cluster groups',
   Partners = 'Partners',
   Passkeys = 'Passkeys',
+  Animals = 'Animals',
   People = 'People',
   Plugins = 'Plugins',
   Queues = 'Queues',

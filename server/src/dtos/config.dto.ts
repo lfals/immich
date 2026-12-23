@@ -219,6 +219,7 @@ const AdminConfigSchemaWithVisibility = z
         library: AdminConfigJobSettingsSchema,
         notifications: AdminConfigJobSettingsSchema,
         ocr: AdminConfigJobSettingsSchema,
+        animalRecognition: AdminConfigJobSettingsSchema,
         workflow: AdminConfigJobSettingsSchema,
         editor: AdminConfigJobSettingsSchema,
         integrityCheck: AdminConfigJobSettingsSchema,
@@ -284,6 +285,21 @@ const AdminConfigSchemaWithVisibility = z
             .describe('Minimum confidence score for text recognition')
             .meta({ format: 'double' }),
         }).meta({ id: 'AdminConfigOcrDto' }),
+        animalRecognition: AdminConfigMachineLearningModelSchema.extend({
+          recognitionModelName: z.string().describe('Name of the model that embeds each detected animal'),
+          minScore: z
+            .number()
+            .min(0.1)
+            .max(1)
+            .describe('Minimum confidence score for animal detection')
+            .meta({ format: 'double' }),
+          maxDistance: z
+            .number()
+            .min(0.1)
+            .max(1)
+            .describe('Maximum distance for two detections to be considered the same animal')
+            .meta({ format: 'double' }),
+        }).meta({ id: 'AdminConfigAnimalRecognitionDto' }),
       })
       .meta({ id: 'AdminConfigMachineLearningDto' }),
     map: z
@@ -737,6 +753,7 @@ export const defaults = Object.freeze<SystemConfig>({
     library: { concurrency: 5 },
     notifications: { concurrency: 5 },
     ocr: { concurrency: 1 },
+    animalRecognition: { concurrency: 2 },
     workflow: { concurrency: 5 },
     editor: { concurrency: 2 },
     integrityCheck: { concurrency: 1 },
@@ -774,6 +791,13 @@ export const defaults = Object.freeze<SystemConfig>({
       minDetectionScore: 0.5,
       minRecognitionScore: 0.8,
       maxResolution: 736,
+    },
+    animalRecognition: {
+      enabled: true,
+      modelName: 'YOLO11n',
+      recognitionModelName: 'DINOv2-small',
+      minScore: 0.5,
+      maxDistance: 0.4,
     },
   },
   map: {

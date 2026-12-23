@@ -29,6 +29,8 @@
     mdiMagnify,
     mdiMap,
     mdiMapOutline,
+    mdiPaw,
+    mdiPawOutline,
     mdiTagMultipleOutline,
     mdiToolbox,
     mdiToolboxOutline,
@@ -59,6 +61,8 @@
   {#if authManager.preferences.people.enabled && authManager.preferences.people.sidebarWeb}
     <NavbarItem title={$t('people')} href={Route.people()} icon={mdiAccountOutline} activeIcon={mdiAccount} />
   {/if}
+
+  <NavbarItem title={$t('animals')} href={Route.animals()} icon={mdiPawOutline} activeIcon={mdiPaw} />
 
   {#if authManager.preferences.sharedLinks.enabled && authManager.preferences.sharedLinks.sidebarWeb}
     <NavbarItem title={$t('shared_links')} href={Route.sharedLinks()} icon={mdiLink} />

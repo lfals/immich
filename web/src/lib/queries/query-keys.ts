@@ -6,6 +6,7 @@ import type {
   SmartSearchDto,
   WorkflowResult,
   WorkflowTrigger,
+  getAllAnimals,
   getAllPeople,
   getAssetStatistics,
   getMapMarkers,
@@ -21,6 +22,7 @@ import type {
 } from '@immich/sdk';
 
 type IdParams = { id: string };
+type AnimalsParams = Parameters<typeof getAllAnimals>[0];
 type ActivityParams = { albumId: string; assetId?: string };
 type PeopleParams = Parameters<typeof getAllPeople>[0];
 type MemoryParams = Parameters<typeof searchMemories>[0];
@@ -117,6 +119,10 @@ export const QueryKeys = {
 
   // passkeys
   passkeys: () => ['passkeys'],
+
+  // animals
+  animals: (...params: [AnimalsParams?]) => ['animals', ...params],
+  animal: ({ id }: IdParams) => [...QueryKeys.animals(), id],
 
   // people
   people: (...params: [PeopleParams?]) => ['people', ...params],

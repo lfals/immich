@@ -108,6 +108,7 @@ export interface SearchOcrOptions {
 
 export interface SearchPeopleOptions {
   personIds?: string[];
+  animalIds?: string[];
 }
 
 export interface SearchTagOptions {

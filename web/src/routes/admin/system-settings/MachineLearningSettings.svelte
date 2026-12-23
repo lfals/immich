@@ -349,6 +349,73 @@
           />
         </div>
       </SettingAccordion>
+      <SettingAccordion
+        key="animal-recognition"
+        title={$t('admin.machine_learning_animal_recognition')}
+        subtitle={$t('admin.machine_learning_animal_recognition_description')}
+      >
+        <div class="mt-4 ml-4 flex flex-col gap-4">
+          <SettingSwitch
+            title={$t('admin.machine_learning_animal_recognition_enabled')}
+            subtitle={$t('admin.machine_learning_animal_recognition_enabled_description')}
+            key="machineLearning.animalRecognition.enabled"
+            bind:checked={configToEdit.machineLearning.animalRecognition.enabled}
+            disabled={!configToEdit.machineLearning.enabled}
+          />
+
+          <hr />
+
+          <SettingInputField
+            inputType={SettingInputFieldType.TEXT}
+            label={$t('admin.machine_learning_animal_detection_model')}
+            description={$t('admin.machine_learning_animal_detection_model_description')}
+            key="machineLearning.animalRecognition.modelName"
+            bind:value={configToEdit.machineLearning.animalRecognition.modelName}
+            disabled={!configToEdit.machineLearning.enabled || !configToEdit.machineLearning.animalRecognition.enabled}
+            isEdited={configToEdit.machineLearning.animalRecognition.modelName !==
+              config.machineLearning.animalRecognition.modelName}
+          />
+
+          <SettingInputField
+            inputType={SettingInputFieldType.TEXT}
+            label={$t('admin.machine_learning_animal_embedding_model')}
+            description={$t('admin.machine_learning_animal_embedding_model_description')}
+            key="machineLearning.animalRecognition.recognitionModelName"
+            bind:value={configToEdit.machineLearning.animalRecognition.recognitionModelName}
+            disabled={!configToEdit.machineLearning.enabled || !configToEdit.machineLearning.animalRecognition.enabled}
+            isEdited={configToEdit.machineLearning.animalRecognition.recognitionModelName !==
+              config.machineLearning.animalRecognition.recognitionModelName}
+          />
+
+          <SettingInputField
+            inputType={SettingInputFieldType.NUMBER}
+            label={$t('admin.machine_learning_animal_min_score')}
+            description={$t('admin.machine_learning_animal_min_score_description')}
+            key="machineLearning.animalRecognition.minScore"
+            bind:value={configToEdit.machineLearning.animalRecognition.minScore}
+            step="0.1"
+            min={0.1}
+            max={1}
+            disabled={!configToEdit.machineLearning.enabled || !configToEdit.machineLearning.animalRecognition.enabled}
+            isEdited={configToEdit.machineLearning.animalRecognition.minScore !==
+              config.machineLearning.animalRecognition.minScore}
+          />
+
+          <SettingInputField
+            inputType={SettingInputFieldType.NUMBER}
+            label={$t('admin.machine_learning_animal_max_distance')}
+            description={$t('admin.machine_learning_animal_max_distance_description')}
+            key="machineLearning.animalRecognition.maxDistance"
+            bind:value={configToEdit.machineLearning.animalRecognition.maxDistance}
+            step="0.05"
+            min={0.1}
+            max={1}
+            disabled={!configToEdit.machineLearning.enabled || !configToEdit.machineLearning.animalRecognition.enabled}
+            isEdited={configToEdit.machineLearning.animalRecognition.maxDistance !==
+              config.machineLearning.animalRecognition.maxDistance}
+          />
+        </div>
+      </SettingAccordion>
       <SystemConfigButtonRow bind:configToEdit keys={['machineLearning']} />
     </form>
   </div>

@@ -36,7 +36,9 @@ import { AlbumAuditTable } from 'src/schema/tables/album-audit.table.js';
 import { AlbumUserAuditTable } from 'src/schema/tables/album-user-audit.table.js';
 import { AlbumUserTable } from 'src/schema/tables/album-user.table.js';
 import { AlbumTable } from 'src/schema/tables/album.table.js';
+import { AnimalTable } from 'src/schema/tables/animal.table.js';
 import { ApiKeyTable } from 'src/schema/tables/api-key.table.js';
+import { AssetAnimalTable } from 'src/schema/tables/asset-animal.table.js';
 import { AssetAuditTable } from 'src/schema/tables/asset-audit.table.js';
 import { AssetAudioTable, AssetKeyframeTable, AssetVideoTable } from 'src/schema/tables/asset-av.table.js';
 import { AssetEditAuditTable } from 'src/schema/tables/asset-edit-audit.table.js';
@@ -116,6 +118,8 @@ export class ImmichDatabase {
     AssetAuditTable,
     AssetEditTable,
     AssetEditAuditTable,
+    AnimalTable,
+    AssetAnimalTable,
     AssetFaceTable,
     AssetFaceAuditTable,
     AssetMetadataTable,
@@ -233,6 +237,8 @@ export interface DB {
   asset_edit: AssetEditTable;
   asset_edit_audit: AssetEditAuditTable;
   asset_exif: AssetExifTable;
+  animal: AnimalTable;
+  asset_animal: AssetAnimalTable;
   asset_face: AssetFaceTable;
   asset_face_audit: AssetFaceAuditTable;
   asset_file: AssetFileTable;
