@@ -166,6 +166,7 @@ export type AdminConfigJobSettingsDto = {
     concurrency: number;
 };
 export type AdminConfigJobDto = {
+    animalRecognition: AdminConfigJobSettingsDto;
     backgroundTask: AdminConfigJobSettingsDto;
     editor: AdminConfigJobSettingsDto;
     faceDetection: AdminConfigJobSettingsDto;
@@ -200,6 +201,18 @@ export type AdminConfigLoggingDto = {
     /** Enabled */
     enabled: boolean;
     level: LogLevel;
+};
+export type AdminConfigAnimalRecognitionDto = {
+    /** Whether the task is enabled */
+    enabled: boolean;
+    /** Maximum distance for two detections to be considered the same animal */
+    maxDistance: number;
+    /** Minimum confidence score for animal detection */
+    minScore: number;
+    /** Name of the model to use */
+    modelName: string;
+    /** Name of the model that embeds each detected animal */
+    recognitionModelName: string;
 };
 export type AdminConfigMachineLearningAvailabilityChecksDto = {
     /** Enabled */
@@ -244,6 +257,7 @@ export type AdminConfigOcrDto = {
     modelName: string;
 };
 export type AdminConfigMachineLearningDto = {
+    animalRecognition: AdminConfigAnimalRecognitionDto;
     availabilityChecks: AdminConfigMachineLearningAvailabilityChecksDto;
     clip: AdminConfigClipDto;
     duplicateDetection: AdminConfigDuplicateDetectionDto;
@@ -1087,6 +1101,37 @@ export type AddUsersDto = {
     /** Album users to add */
     albumUsers: AlbumUserAddDto[];
 };
+export type AnimalResponseDto = {
+    /** Number of assets this animal appears in */
+    assetCount: number;
+    /** Animal ID */
+    id: string;
+    /** Is hidden */
+    isHidden: boolean;
+    /** Animal name */
+    name: string;
+    /** Detected species, such as cat or dog */
+    species: string;
+    /** Thumbnail path */
+    thumbnailPath: string;
+    /** Last update date */
+    updatedAt: string;
+};
+export type AnimalsResponseDto = {
+    animals: AnimalResponseDto[];
+    /** Whether there is a next page */
+    hasNextPage: boolean;
+    /** Number of hidden animals */
+    hidden: number;
+    /** Total number of animals */
+    total: number;
+};
+export type AnimalUpdateDto = {
+    /** Animal visibility (hidden) */
+    isHidden?: boolean;
+    /** Animal name */
+    name?: string;
+};
 export type ApiKeyResponseDto = {
     /** Creation date */
     createdAt: string;
@@ -1692,6 +1737,10 @@ export type UserConfigImageDto = {
     preview: UserConfigGeneratedImageDto;
     thumbnail: UserConfigGeneratedImageDto;
 };
+export type UserConfigAnimalRecognitionDto = {
+    /** Whether the task is enabled */
+    enabled: boolean;
+};
 export type UserConfigClipDto = {
     /** Whether the task is enabled */
     enabled: boolean;
@@ -1711,6 +1760,7 @@ export type UserConfigOcrDto = {
     enabled: boolean;
 };
 export type UserConfigMachineLearningDto = {
+    animalRecognition: UserConfigAnimalRecognitionDto;
     clip: UserConfigClipDto;
     duplicateDetection: UserConfigDuplicateDetectionDto;
     /** Enabled */
@@ -1912,6 +1962,7 @@ export type QueueResponseLegacyDto = {
     queueStatus: QueueStatusLegacyDto;
 };
 export type QueuesResponseLegacyDto = {
+    animalRecognition: QueueResponseLegacyDto;
     backgroundTask: QueueResponseLegacyDto;
     backupDatabase: QueueResponseLegacyDto;
     duplicateDetection: QueueResponseLegacyDto;
@@ -2604,6 +2655,8 @@ export type SearchOrder = {
 export type MetadataSearchDto = {
     /** Filter by album IDs */
     albumIds?: string[];
+    /** Filter by animal IDs */
+    animalIds?: string[];
     /** Filter by file checksum */
     checksum?: string;
     /** Filter by city name */
@@ -2716,6 +2769,8 @@ export type PlacesResponseDto = {
 export type RandomSearchDto = {
     /** Filter by album IDs */
     albumIds?: string[];
+    /** Filter by animal IDs */
+    animalIds?: string[];
     /** Filter by city name */
     city?: string | null;
     /** Filter by country name */
@@ -2781,6 +2836,8 @@ export type RandomSearchDto = {
 export type SmartSearchDto = {
     /** Filter by album IDs */
     albumIds?: string[];
+    /** Filter by animal IDs */
+    animalIds?: string[];
     /** Filter by city name */
     city?: string | null;
     /** Filter by country name */
@@ -2852,6 +2909,8 @@ export type SmartSearchDto = {
 export type StatisticsSearchDto = {
     /** Filter by album IDs */
     albumIds?: string[];
+    /** Filter by animal IDs */
+    animalIds?: string[];
     /** Filter by city name */
     city?: string | null;
     /** Filter by country name */
@@ -4845,6 +4904,69 @@ export function addUsersToAlbum({ id, addUsersDto }: {
         method: "PUT",
         body: addUsersDto
     })));
+}
+/**
+ * Get all animals
+ */
+export function getAllAnimals({ page, size, species, withHidden }: {
+    page?: number;
+    size?: number;
+    species?: string;
+    withHidden?: boolean;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: AnimalsResponseDto;
+    }>(`/animals${QS.query(QS.explode({
+        page,
+        size,
+        species,
+        withHidden
+    }))}`, {
+        ...opts
+    }));
+}
+/**
+ * Get an animal
+ */
+export function getAnimal({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: AnimalResponseDto;
+    }>(`/animals/${encodeURIComponent(id)}`, {
+        ...opts
+    }));
+}
+/**
+ * Update an animal
+ */
+export function updateAnimal({ id, animalUpdateDto }: {
+    id: string;
+    animalUpdateDto: AnimalUpdateDto;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchJson<{
+        status: 200;
+        data: AnimalResponseDto;
+    }>(`/animals/${encodeURIComponent(id)}`, oazapfts.json({
+        ...opts,
+        method: "PUT",
+        body: animalUpdateDto
+    })));
+}
+/**
+ * Get animal thumbnail
+ */
+export function getAnimalThumbnail({ id }: {
+    id: string;
+}, opts?: Oazapfts.RequestOpts) {
+    return oazapfts.ok(oazapfts.fetchBlob<{
+        status: 200;
+        data: Blob;
+    }>(`/animals/${encodeURIComponent(id)}/thumbnail`, {
+        ...opts
+    }));
 }
 /**
  * List all API keys
@@ -6958,8 +7080,9 @@ export function getExploreData(opts?: Oazapfts.RequestOpts) {
 /**
  * Search large assets
  */
-export function searchLargeAssets({ albumIds, city, country, createdAfter, createdBefore, isEncoded, isFavorite, isMotion, isNotInAlbum, isOffline, lensModel, libraryId, make, minFileSize, model, ocr, personIds, rating, size, state, tagIds, takenAfter, takenBefore, trashedAfter, trashedBefore, $type, updatedAfter, updatedBefore, visibility, withDeleted, withExif }: {
+export function searchLargeAssets({ albumIds, animalIds, city, country, createdAfter, createdBefore, isEncoded, isFavorite, isMotion, isNotInAlbum, isOffline, lensModel, libraryId, make, minFileSize, model, ocr, personIds, rating, size, state, tagIds, takenAfter, takenBefore, trashedAfter, trashedBefore, $type, updatedAfter, updatedBefore, visibility, withDeleted, withExif }: {
     albumIds?: string[];
+    animalIds?: string[];
     city?: string | null;
     country?: string | null;
     createdAfter?: string;
@@ -6996,6 +7119,7 @@ export function searchLargeAssets({ albumIds, city, country, createdAfter, creat
         data: AssetResponseDto[];
     }>(`/search/large-assets${QS.query(QS.explode({
         albumIds,
+        animalIds,
         city,
         country,
         createdAfter,
@@ -8849,6 +8973,7 @@ export enum QueueName {
     Notifications = "notifications",
     BackupDatabase = "backupDatabase",
     Ocr = "ocr",
+    AnimalRecognition = "animalRecognition",
     Workflow = "workflow",
     IntegrityCheck = "integrityCheck",
     Editor = "editor"
@@ -8952,6 +9077,9 @@ export enum JobName {
     VersionCheck = "VersionCheck",
     OcrQueueAll = "OcrQueueAll",
     Ocr = "Ocr",
+    AnimalQueueAll = "AnimalQueueAll",
+    AnimalDetect = "AnimalDetect",
+    AnimalGenerateThumbnail = "AnimalGenerateThumbnail",
     WorkflowAssetTrigger = "WorkflowAssetTrigger",
     IntegrityUntrackedFilesQueueAll = "IntegrityUntrackedFilesQueueAll",
     IntegrityUntrackedFiles = "IntegrityUntrackedFiles",

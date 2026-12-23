@@ -8,6 +8,7 @@ import {
   getAllAlbumsQuery,
   getRecentAlbumsQuery,
 } from '#lib/queries/album.query.ts';
+import { getAllAnimalsQuery, getAnimalQuery } from '#lib/queries/animal.query.ts';
 import { getApiKeysQuery } from '#lib/queries/api-key.query.ts';
 import {
   getAssetEditsQuery,
@@ -170,6 +171,8 @@ const queries: Record<string, QueryFactory> = {
   getAppriseTagsQuery: () => getAppriseTagsQuery(),
   getPartnersQuery: () => getPartnersQuery(PartnerDirection.SharedBy),
   searchPasskeysQuery: () => searchPasskeysQuery(),
+  getAllAnimalsQuery: () => getAllAnimalsQuery({ withHidden: true }),
+  getAnimalQuery: () => getAnimalQuery(id),
   getAllPeopleQuery: () => getAllPeopleQuery({ withHidden: true }),
   getAllPeoplePagesQuery: () => getAllPeoplePagesQuery({ withHidden: true }),
   getPersonQuery: () => getPersonQuery(id),

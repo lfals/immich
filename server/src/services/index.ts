@@ -1,5 +1,6 @@
 import { ActivityService } from 'src/services/activity.service.js';
 import { AlbumService } from 'src/services/album.service.js';
+import { AnimalService } from 'src/services/animal.service.js';
 import { ApiKeyService } from 'src/services/api-key.service.js';
 import { ApiService } from 'src/services/api.service.js';
 import { AssetFileService } from 'src/services/asset-file.service.js';
@@ -86,6 +87,7 @@ export const services = [
   PartnerService,
   PasskeyService,
   PersonService,
+  AnimalService,
   PluginService,
   QueueService,
   SearchService,

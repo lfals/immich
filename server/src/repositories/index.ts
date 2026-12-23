@@ -2,6 +2,7 @@ import { AccessRepository } from 'src/repositories/access.repository.js';
 import { ActivityRepository } from 'src/repositories/activity.repository.js';
 import { AlbumUserRepository } from 'src/repositories/album-user.repository.js';
 import { AlbumRepository } from 'src/repositories/album.repository.js';
+import { AnimalRepository } from 'src/repositories/animal.repository.js';
 import { ApiKeyRepository } from 'src/repositories/api-key.repository.js';
 import { AppRepository } from 'src/repositories/app.repository.js';
 import { AppriseRepository } from 'src/repositories/apprise.repository.js';
@@ -94,6 +95,7 @@ export const repositories = [
   NotificationRepository,
   OAuthRepository,
   OcrRepository,
+  AnimalRepository,
   ClusterGroupRepository,
   PartnerRepository,
   PasskeyRepository,

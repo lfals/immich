@@ -57,6 +57,7 @@ const userConfig = (overrides: Partial<ResponseOf<'getUserConfig'>> = {}): Respo
     duplicateDetection: { enabled: true },
     facialRecognition: { enabled: true, minFaces: 3 },
     ocr: { enabled: true },
+    animalRecognition: { enabled: true },
   },
   map: {
     enabled: true,
@@ -208,6 +209,7 @@ const adminConfig = (overrides: Partial<ResponseOf<'getAdminConfig'>> = {}): Res
     library: { concurrency: 5 },
     notifications: { concurrency: 5 },
     ocr: { concurrency: 1 },
+    animalRecognition: { concurrency: 2 },
     workflow: { concurrency: 5 },
     editor: { concurrency: 2 },
     integrityCheck: { concurrency: 1 },
@@ -226,6 +228,13 @@ const adminConfig = (overrides: Partial<ResponseOf<'getAdminConfig'>> = {}): Res
       minDetectionScore: 0.5,
       minRecognitionScore: 0.8,
       maxResolution: 736,
+    },
+    animalRecognition: {
+      enabled: true,
+      modelName: 'YOLO11n',
+      recognitionModelName: 'DINOv2-small',
+      minScore: 0.5,
+      maxDistance: 0.4,
     },
   },
   map: {
@@ -321,6 +330,7 @@ const queues = (): ResponseOf<'getQueuesLegacy'> => ({
   migration: idleQueue(),
   notifications: idleQueue(),
   ocr: idleQueue(),
+  animalRecognition: idleQueue(),
   search: idleQueue(),
   sidecar: idleQueue(),
   smartSearch: idleQueue(),

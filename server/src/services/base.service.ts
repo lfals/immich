@@ -11,6 +11,7 @@ import { AccessRepository } from 'src/repositories/access.repository.js';
 import { ActivityRepository } from 'src/repositories/activity.repository.js';
 import { AlbumUserRepository } from 'src/repositories/album-user.repository.js';
 import { AlbumRepository } from 'src/repositories/album.repository.js';
+import { AnimalRepository } from 'src/repositories/animal.repository.js';
 import { ApiKeyRepository } from 'src/repositories/api-key.repository.js';
 import { AppRepository } from 'src/repositories/app.repository.js';
 import { AppriseRepository } from 'src/repositories/apprise.repository.js';
@@ -116,6 +117,7 @@ export const BASE_SERVICE_DEPENDENCIES = [
   NotificationRepository,
   OAuthRepository,
   OcrRepository,
+  AnimalRepository,
   PartnerRepository,
   PasskeyRepository,
   PersonRepository,
@@ -184,6 +186,7 @@ export class BaseService {
     protected notificationRepository: NotificationRepository,
     protected oauthRepository: OAuthRepository,
     protected ocrRepository: OcrRepository,
+    protected animalRepository: AnimalRepository,
     protected partnerRepository: PartnerRepository,
     protected passkeyRepository: PasskeyRepository,
     protected personRepository: PersonRepository,
@@ -261,6 +264,7 @@ export class BaseService {
       ctx.notificationRepository,
       ctx.oauthRepository,
       ctx.ocrRepository,
+      ctx.animalRepository,
       ctx.partnerRepository,
       ctx.passkeyRepository,
       ctx.personRepository,

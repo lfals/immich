@@ -82,6 +82,9 @@ export const Route = {
   // partners
   viewPartner: ({ id }: { id: string }) => `/partners/${id}`,
 
+  // animals
+  animals: () => '/animals',
+
   // people
   people: () => '/people',
   managePeople: () => '/people/manage',

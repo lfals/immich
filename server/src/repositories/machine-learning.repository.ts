@@ -15,6 +15,7 @@ export enum ModelTask {
   FACIAL_RECOGNITION = 'facial-recognition',
   SEARCH = 'clip',
   OCR = 'ocr',
+  ANIMAL_RECOGNITION = 'animal-recognition',
 }
 
 export enum ModelType {
@@ -72,7 +73,25 @@ export interface Face {
 }
 
 export type FacialRecognitionResponse = { [ModelTask.FACIAL_RECOGNITION]: Face[] } & VisualResponse;
-export type MachineLearningRequest = ClipVisualRequest | ClipTextualRequest | FacialRecognitionRequest | OcrRequest;
+export type AnimalDetectionOptions = { modelName: string; recognitionModelName: string; minScore: number };
+
+export type AnimalRecognitionRequest = {
+  [ModelTask.ANIMAL_RECOGNITION]: {
+    [ModelType.DETECTION]: ModelOptions & { options: { minScore: number } };
+    [ModelType.RECOGNITION]: ModelOptions;
+  };
+};
+
+export interface DetectedAnimal {
+  boundingBox: BoundingBox;
+  embedding: string;
+  score: number;
+  label: string;
+}
+
+export type AnimalRecognitionResponse = { [ModelTask.ANIMAL_RECOGNITION]: DetectedAnimal[] } & VisualResponse;
+export type MachineLearningRequest =
+  ClipVisualRequest | ClipTextualRequest | FacialRecognitionRequest | OcrRequest | AnimalRecognitionRequest;
 export type TextEncodingOptions = ModelOptions & { language?: string };
 
 @Injectable()
@@ -199,6 +218,21 @@ export class MachineLearningRepository {
       imageHeight: response.imageHeight,
       imageWidth: response.imageWidth,
       faces: response[ModelTask.FACIAL_RECOGNITION],
+    };
+  }
+
+  async detectAnimals(imagePath: string, { modelName, recognitionModelName, minScore }: AnimalDetectionOptions) {
+    const request = {
+      [ModelTask.ANIMAL_RECOGNITION]: {
+        [ModelType.DETECTION]: { modelName, options: { minScore } },
+        [ModelType.RECOGNITION]: { modelName: recognitionModelName },
+      },
+    };
+    const response = await this.predict<AnimalRecognitionResponse>({ imagePath }, request);
+    return {
+      imageHeight: response.imageHeight,
+      imageWidth: response.imageWidth,
+      animals: response[ModelTask.ANIMAL_RECOGNITION],
     };
   }
 

@@ -408,6 +408,11 @@ export type JobItem =
   | { name: JobName.OcrQueueAll; data: IBaseJob }
   | { name: JobName.Ocr; data: IEntityJob }
 
+  // Animal recognition
+  | { name: JobName.AnimalQueueAll; data: IBaseJob }
+  | { name: JobName.AnimalDetect; data: IEntityJob }
+  | { name: JobName.AnimalGenerateThumbnail; data: IEntityJob }
+
   // Workflow
   | { name: JobName.WorkflowAssetTrigger; data: { workflowId: string; assetId: string; trigger: WorkflowTrigger } }
 

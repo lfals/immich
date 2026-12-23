@@ -13,6 +13,7 @@
   import { assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
   import { searchManager } from '#lib/managers/search-manager.svelte.ts';
   import type { TimelineAsset, Viewport } from '#lib/managers/timeline-manager/types.ts';
+  import { getAnimalQuery } from '#lib/queries/animal.query.ts';
   import { createInfiniteQuery, createPreloadedQuery, queryClient } from '#lib/queries/client.ts';
   import { getUserConfigQuery } from '#lib/queries/config-user.query.ts';
   import { getPersonQuery } from '#lib/queries/person.query.ts';
@@ -21,6 +22,7 @@
   import { Route } from '#lib/route.ts';
   import { getAssetBulkActions } from '#lib/services/asset.service.ts';
   import { lang, locale } from '#lib/stores/preferences.store.ts';
+  import { getAnimalLabel } from '#lib/utils/animal.ts';
   import { parseUtcDate } from '#lib/utils/date-time.ts';
   import { isAlbumsRoute, isPeopleRoute } from '#lib/utils/navigation.ts';
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
@@ -163,6 +165,7 @@
       model: $t('camera_model'),
       lensModel: $t('lens_model'),
       personIds: $t('people'),
+      animalIds: $t('animals'),
       tagIds: $t('tags'),
       originalFileName: $t('file_name_text'),
       originalPath: $t('full_path_or_folder'),
@@ -187,6 +190,11 @@
     );
 
     return personNames.join(', ');
+  }
+
+  async function getAnimalNames(animalIds: string[]) {
+    const animals = await Promise.all(animalIds.map((animalId) => queryClient.query(getAnimalQuery(animalId))));
+    return animals.map((animal) => getAnimalLabel($t, animal)).join(', ');
   }
 
   async function getTagNames(tagIds: string[] | null) {
@@ -263,6 +271,10 @@
               {:else if searchKey === 'personIds' && Array.isArray(value)}
                 {#await getPersonName(value) then personName}
                   {personName}
+                {/await}
+              {:else if searchKey === 'animalIds' && Array.isArray(value)}
+                {#await getAnimalNames(value) then animalNames}
+                  {animalNames}
                 {/await}
               {:else if searchKey === 'tagIds' && (Array.isArray(value) || value === null)}
                 {#await getTagNames(value) then tagNames}

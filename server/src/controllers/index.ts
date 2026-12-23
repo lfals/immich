@@ -1,5 +1,6 @@
 import { ActivityController } from 'src/controllers/activity.controller.js';
 import { AlbumController } from 'src/controllers/album.controller.js';
+import { AnimalController } from 'src/controllers/animal.controller.js';
 import { ApiKeyController } from 'src/controllers/api-key.controller.js';
 import { AppController } from 'src/controllers/app.controller.js';
 import { AssetFilesController } from 'src/controllers/asset-file.controller.js';
@@ -76,6 +77,7 @@ export const controllers = [
   PartnerController,
   PasskeyController,
   PersonController,
+  AnimalController,
   PluginController,
   QueueController,
   SearchController,

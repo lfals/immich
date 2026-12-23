@@ -3368,6 +3368,275 @@
         "x-immich-state": "Stable"
       }
     },
+    "/animals": {
+      "get": {
+        "description": "Retrieve the animals recognized in the library of the current user.",
+        "operationId": "getAllAnimals",
+        "parameters": [
+          {
+            "description": "Page number for pagination",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Number of items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Filter by species",
+            "in": "query",
+            "name": "species",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Include hidden animals",
+            "in": "query",
+            "name": "withHidden",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimalsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get all animals",
+        "tags": [
+          "Animals"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4.0.0"
+          },
+          {
+            "state": "Beta",
+            "version": "v4.0.0"
+          }
+        ],
+        "x-immich-permission": "person.read",
+        "x-immich-state": "Beta"
+      }
+    },
+    "/animals/{id}": {
+      "get": {
+        "description": "Retrieve a single recognized animal.",
+        "operationId": "getAnimal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimalResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get an animal",
+        "tags": [
+          "Animals"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4.0.0"
+          },
+          {
+            "state": "Beta",
+            "version": "v4.0.0"
+          }
+        ],
+        "x-immich-permission": "person.read",
+        "x-immich-state": "Beta"
+      },
+      "put": {
+        "description": "Rename an animal or change whether it is hidden.",
+        "operationId": "updateAnimal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalUpdateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimalResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Update an animal",
+        "tags": [
+          "Animals"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4.0.0"
+          },
+          {
+            "state": "Beta",
+            "version": "v4.0.0"
+          }
+        ],
+        "x-immich-permission": "person.update",
+        "x-immich-state": "Beta"
+      }
+    },
+    "/animals/{id}/thumbnail": {
+      "get": {
+        "description": "Retrieve the thumbnail file for an animal.",
+        "operationId": "getAnimalThumbnail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {
+            "api_key": []
+          }
+        ],
+        "summary": "Get animal thumbnail",
+        "tags": [
+          "Animals"
+        ],
+        "x-immich-history": [
+          {
+            "state": "Added",
+            "version": "v4.0.0"
+          },
+          {
+            "state": "Beta",
+            "version": "v4.0.0"
+          }
+        ],
+        "x-immich-permission": "person.read",
+        "x-immich-state": "Beta"
+      }
+    },
     "/api-keys": {
       "get": {
         "description": "Retrieve all API keys of the current user.",
@@ -12412,6 +12681,36 @@
           },
           {
             "deprecated": true,
+            "description": "Filter by animal IDs",
+            "in": "query",
+            "name": "animalIds",
+            "required": false,
+            "schema": {
+              "items": {
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "x-immich-history": [
+              {
+                "state": "Added",
+                "version": "v1"
+              },
+              {
+                "state": "Stable",
+                "version": "v2"
+              },
+              {
+                "state": "Deprecated",
+                "version": "v3.2.0"
+              }
+            ],
+            "x-immich-state": "Deprecated"
+          },
+          {
+            "deprecated": true,
             "description": "Filter by city name",
             "in": "query",
             "name": "city",
@@ -19220,6 +19519,10 @@
       "name": "Albums"
     },
     {
+      "description": "An animal is a pet or other animal recognized across the photos of a library.",
+      "name": "Animals"
+    },
+    {
       "description": "An api key can be used to programmatically access the Immich API.",
       "name": "API keys"
     },
@@ -19505,6 +19808,44 @@
         },
         "required": [
           "albumUsers"
+        ],
+        "type": "object"
+      },
+      "AdminConfigAnimalRecognitionDto": {
+        "properties": {
+          "enabled": {
+            "description": "Whether the task is enabled",
+            "type": "boolean"
+          },
+          "maxDistance": {
+            "description": "Maximum distance for two detections to be considered the same animal",
+            "format": "double",
+            "maximum": 1,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "minScore": {
+            "description": "Minimum confidence score for animal detection",
+            "format": "double",
+            "maximum": 1,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "modelName": {
+            "description": "Name of the model to use",
+            "type": "string"
+          },
+          "recognitionModelName": {
+            "description": "Name of the model that embeds each detected animal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "maxDistance",
+          "minScore",
+          "modelName",
+          "recognitionModelName"
         ],
         "type": "object"
       },
@@ -20144,6 +20485,9 @@
       },
       "AdminConfigJobDto": {
         "properties": {
+          "animalRecognition": {
+            "$ref": "#/components/schemas/AdminConfigJobSettingsDto"
+          },
           "backgroundTask": {
             "$ref": "#/components/schemas/AdminConfigJobSettingsDto"
           },
@@ -20191,6 +20535,7 @@
           }
         },
         "required": [
+          "animalRecognition",
           "backgroundTask",
           "editor",
           "faceDetection",
@@ -20309,6 +20654,9 @@
       },
       "AdminConfigMachineLearningDto": {
         "properties": {
+          "animalRecognition": {
+            "$ref": "#/components/schemas/AdminConfigAnimalRecognitionDto"
+          },
           "availabilityChecks": {
             "$ref": "#/components/schemas/AdminConfigMachineLearningAvailabilityChecksDto"
           },
@@ -20338,6 +20686,7 @@
           }
         },
         "required": [
+          "animalRecognition",
           "availabilityChecks",
           "clip",
           "duplicateDetection",
@@ -21142,6 +21491,96 @@
             "$ref": "#/components/schemas/AssetOrder"
           }
         },
+        "type": "object"
+      },
+      "AnimalResponseDto": {
+        "properties": {
+          "assetCount": {
+            "description": "Number of assets this animal appears in",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "id": {
+            "description": "Animal ID",
+            "type": "string"
+          },
+          "isHidden": {
+            "description": "Is hidden",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Animal name",
+            "type": "string"
+          },
+          "species": {
+            "description": "Detected species, such as cat or dog",
+            "type": "string"
+          },
+          "thumbnailPath": {
+            "description": "Thumbnail path",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Last update date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetCount",
+          "id",
+          "isHidden",
+          "name",
+          "species",
+          "thumbnailPath",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "AnimalUpdateDto": {
+        "properties": {
+          "isHidden": {
+            "description": "Animal visibility (hidden)",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Animal name",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AnimalsResponseDto": {
+        "properties": {
+          "animals": {
+            "items": {
+              "$ref": "#/components/schemas/AnimalResponseDto"
+            },
+            "type": "array"
+          },
+          "hasNextPage": {
+            "description": "Whether there is a next page",
+            "type": "boolean"
+          },
+          "hidden": {
+            "description": "Number of hidden animals",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "total": {
+            "description": "Total number of animals",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "animals",
+          "hasNextPage",
+          "hidden",
+          "total"
+        ],
         "type": "object"
       },
       "ApiKeyCreateDto": {
@@ -24232,6 +24671,9 @@
           "VersionCheck",
           "OcrQueueAll",
           "Ocr",
+          "AnimalQueueAll",
+          "AnimalDetect",
+          "AnimalGenerateThumbnail",
           "WorkflowAssetTrigger",
           "IntegrityUntrackedFilesQueueAll",
           "IntegrityUntrackedFiles",
@@ -25025,6 +25467,31 @@
           "albumIds": {
             "deprecated": true,
             "description": "Filter by album IDs",
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            },
+            "type": "array",
+            "x-immich-history": [
+              {
+                "state": "Added",
+                "version": "v1"
+              },
+              {
+                "state": "Stable",
+                "version": "v2"
+              },
+              {
+                "state": "Deprecated",
+                "version": "v3.2.0"
+              }
+            ],
+            "x-immich-state": "Deprecated"
+          },
+          "animalIds": {
+            "deprecated": true,
+            "description": "Filter by animal IDs",
             "items": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -27970,6 +28437,7 @@
           "notifications",
           "backupDatabase",
           "ocr",
+          "animalRecognition",
           "workflow",
           "integrityCheck",
           "editor"
@@ -28104,6 +28572,9 @@
       },
       "QueuesResponseLegacyDto": {
         "properties": {
+          "animalRecognition": {
+            "$ref": "#/components/schemas/QueueResponseLegacyDto"
+          },
           "backgroundTask": {
             "$ref": "#/components/schemas/QueueResponseLegacyDto"
           },
@@ -28163,6 +28634,7 @@
           }
         },
         "required": [
+          "animalRecognition",
           "backgroundTask",
           "backupDatabase",
           "duplicateDetection",
@@ -28190,6 +28662,31 @@
           "albumIds": {
             "deprecated": true,
             "description": "Filter by album IDs",
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            },
+            "type": "array",
+            "x-immich-history": [
+              {
+                "state": "Added",
+                "version": "v1"
+              },
+              {
+                "state": "Stable",
+                "version": "v2"
+              },
+              {
+                "state": "Deprecated",
+                "version": "v3.2.0"
+              }
+            ],
+            "x-immich-state": "Deprecated"
+          },
+          "animalIds": {
+            "deprecated": true,
+            "description": "Filter by animal IDs",
             "items": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -30488,6 +30985,31 @@
             ],
             "x-immich-state": "Deprecated"
           },
+          "animalIds": {
+            "deprecated": true,
+            "description": "Filter by animal IDs",
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            },
+            "type": "array",
+            "x-immich-history": [
+              {
+                "state": "Added",
+                "version": "v1"
+              },
+              {
+                "state": "Stable",
+                "version": "v2"
+              },
+              {
+                "state": "Deprecated",
+                "version": "v3.2.0"
+              }
+            ],
+            "x-immich-state": "Deprecated"
+          },
           "city": {
             "deprecated": true,
             "description": "Filter by city name",
@@ -31243,6 +31765,31 @@
           "albumIds": {
             "deprecated": true,
             "description": "Filter by album IDs",
+            "items": {
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
+              "type": "string"
+            },
+            "type": "array",
+            "x-immich-history": [
+              {
+                "state": "Added",
+                "version": "v1"
+              },
+              {
+                "state": "Stable",
+                "version": "v2"
+              },
+              {
+                "state": "Deprecated",
+                "version": "v3.2.0"
+              }
+            ],
+            "x-immich-state": "Deprecated"
+          },
+          "animalIds": {
+            "deprecated": true,
+            "description": "Filter by animal IDs",
             "items": {
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$",
@@ -35531,6 +36078,18 @@
         ],
         "type": "string"
       },
+      "UserConfigAnimalRecognitionDto": {
+        "properties": {
+          "enabled": {
+            "description": "Whether the task is enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "type": "object"
+      },
       "UserConfigAppriseDto": {
         "properties": {
           "enabled": {
@@ -35728,6 +36287,9 @@
       },
       "UserConfigMachineLearningDto": {
         "properties": {
+          "animalRecognition": {
+            "$ref": "#/components/schemas/UserConfigAnimalRecognitionDto"
+          },
           "clip": {
             "$ref": "#/components/schemas/UserConfigClipDto"
           },
@@ -35746,6 +36308,7 @@
           }
         },
         "required": [
+          "animalRecognition",
           "clip",
           "duplicateDetection",
           "enabled",

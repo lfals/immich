@@ -10,6 +10,7 @@ import {
   AssetMediaSize,
   AssetTypeEnum,
   MemoryType,
+  getAnimalThumbnailPath,
   getAssetOriginalPath,
   getAssetPlaybackPath,
   getAssetThumbnailPath,
@@ -196,6 +197,9 @@ export const getProfileImageUrl = (user: UserResponseDto) =>
 
 export const getPeopleThumbnailUrl = (person: PersonResponseDto) =>
   createUrl(getPeopleThumbnailPath(person.id), { updatedAt: person.updatedAt });
+
+export const getAnimalThumbnailUrl = (animal: { id: string; updatedAt: string }) =>
+  createUrl(getAnimalThumbnailPath(animal.id), { updatedAt: animal.updatedAt });
 
 export const copyToClipboard = async (secret: string | unknown) => {
   const $t = get(t);

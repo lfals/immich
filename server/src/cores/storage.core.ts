@@ -121,6 +121,10 @@ export class StorageCore {
     return StorageCore.getNestedPath(StorageFolder.Thumbnails, person.ownerId, `${person.personGroupId}.${format}`);
   }
 
+  static getAnimalThumbnailPath(animal: { ownerId: string; id: string }, format: ImageFormat) {
+    return StorageCore.getNestedPath(StorageFolder.Thumbnails, animal.ownerId, `animal_${animal.id}.${format}`);
+  }
+
   static getImagePath(asset: ThumbnailPathEntity, { fileType, format, isEdited }: ImagePathOptions) {
     return StorageCore.getNestedPath(
       StorageFolder.Thumbnails,

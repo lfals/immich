@@ -24,6 +24,7 @@ import { AccessRepository } from 'src/repositories/access.repository.js';
 import { ActivityRepository } from 'src/repositories/activity.repository.js';
 import { AlbumUserRepository } from 'src/repositories/album-user.repository.js';
 import { AlbumRepository } from 'src/repositories/album.repository.js';
+import { AnimalRepository } from 'src/repositories/animal.repository.js';
 import { ApiKeyRepository } from 'src/repositories/api-key.repository.js';
 import { AppRepository } from 'src/repositories/app.repository.js';
 import { AppriseRepository } from 'src/repositories/apprise.repository.js';
@@ -279,6 +280,7 @@ export type ServiceOverrides = {
   move: MoveRepository;
   notification: NotificationRepository;
   ocr: OcrRepository;
+  animal: AnimalRepository;
   oauth: OAuthRepository;
   partner: PartnerRepository;
   passkey: PasskeyRepository;
@@ -371,6 +373,7 @@ export const getMocks = () => {
     move: automock(MoveRepository, { strict: false }),
     notification: automock(NotificationRepository),
     ocr: automock(OcrRepository, { strict: false }),
+    animal: automock(AnimalRepository, { strict: false }),
     oauth: automock(OAuthRepository, { args: [loggerMock] }),
     partner: automock(PartnerRepository, { strict: false }),
     passkey: automock(PasskeyRepository),
@@ -463,6 +466,7 @@ export const newTestService = <T extends BaseService>(
     overrides.notification || (mocks.notification as As<NotificationRepository>),
     overrides.oauth || (mocks.oauth as As<OAuthRepository>),
     overrides.ocr || (mocks.ocr as As<OcrRepository>),
+    overrides.animal || (mocks.animal as As<AnimalRepository>),
     overrides.partner || (mocks.partner as As<PartnerRepository>),
     overrides.passkey || (mocks.passkey as As<PasskeyRepository>),
     overrides.person || (mocks.person as As<PersonRepository>),

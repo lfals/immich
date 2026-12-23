@@ -28,6 +28,7 @@ import { AccessRepository } from 'src/repositories/access.repository.js';
 import { ActivityRepository } from 'src/repositories/activity.repository.js';
 import { AlbumUserRepository } from 'src/repositories/album-user.repository.js';
 import { AlbumRepository } from 'src/repositories/album.repository.js';
+import { AnimalRepository } from 'src/repositories/animal.repository.js';
 import { ApiKeyRepository } from 'src/repositories/api-key.repository.js';
 import { AppriseRepository } from 'src/repositories/apprise.repository.js';
 import { AssetEditRepository } from 'src/repositories/asset-edit.repository.js';
@@ -688,6 +689,7 @@ const newRealRepository = <T extends BaseServiceDeps[number]>(key: T, db: Kysely
     case LibraryRepository:
     case NotificationRepository:
     case OcrRepository:
+    case AnimalRepository:
     case AuthChallengeRepository:
     case PartnerRepository:
     case PasskeyRepository:
@@ -764,6 +766,7 @@ const newMockRepository = <T>(key: ClassConstructor<T>) => {
     case IntegrityRepository:
     case NotificationRepository:
     case OcrRepository:
+    case AnimalRepository:
     case PartnerRepository:
     case PasskeyRepository:
     case PersonRepository:
